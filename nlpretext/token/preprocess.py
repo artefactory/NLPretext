@@ -16,9 +16,20 @@
 
 from typing import List, Optional
 
-import re
+import unicodedata
 
 from nlpretext._utils.stopwords import get_stopwords
+
+
+def _is_letter_or_mark(char: str) -> bool:
+    """Tell whether a character is a letter (any script) or a combining mark."""
+    return unicodedata.category(char)[0] in ("L", "M")
+
+
+def _is_letter_or_digit(char: str) -> bool:
+    """Tell whether a character is a letter (any script) or a decimal digit."""
+    category = unicodedata.category(char)
+    return category[0] == "L" or category == "Nd"
 
 
 def remove_stopwords(
@@ -59,6 +70,7 @@ def remove_tokens_with_nonletters(tokens: List[str]) -> List[str]:
     Inputs a list of tokens, outputs a list of tokens without tokens that
     includes numbers of special caracters.
     ['foo','bar','124','34euros'] -> ['foo','bar'].
+    Accented and non-Latin letters are letters: ['café','été'] -> ['café','été'].
 
     Parameters
     ----------
@@ -70,7 +82,7 @@ def remove_tokens_with_nonletters(tokens: List[str]) -> List[str]:
     list
         list of tokens without tokens with numbers
     """
-    tokens = [word for word in tokens if re.search("[^a-zA-Z]", word) is None]
+    tokens = [word for word in tokens if all(_is_letter_or_mark(char) for char in word)]
     return tokens
 
 
@@ -90,7 +102,7 @@ def remove_special_caracters_from_tokenslist(tokens: List[str]) -> List[str]:
         list of tokens without tokens that contains only special caracters
 
     """
-    tokens = [word for word in tokens if re.search("[a-zA-Z0-9]", word)]
+    tokens = [word for word in tokens if any(_is_letter_or_digit(char) for char in word)]
     return tokens
 
 
