@@ -16,8 +16,10 @@
 # along with this program; if not, write to the Free Software Foundation,
 # Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 import pytest
-from nlpretext.token.preprocess import remove_special_caracters_from_tokenslist
-from nlpretext.token.preprocess import remove_tokens_with_nonletters
+from nlpretext.token.preprocess import (
+    remove_special_caracters_from_tokenslist,
+    remove_tokens_with_nonletters,
+)
 
 
 @pytest.mark.parametrize(
